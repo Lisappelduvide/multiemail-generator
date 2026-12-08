@@ -803,7 +803,7 @@ def parse_docx_bytes(data, filename=''):
         code = code_match.group(1).upper()
         group = code  # 分组候选 = 客户代码，需用户确认
         sub = 'A组' if code.startswith('A') else ('F组' if re.match(r'^(FT|FB)', code) else '其他')
-        source_path = f'D:\\local\\data-transfer\\{sub}\\{code}'
+        source_path = f'D:\\数据中心\\SFTP管理及密钥\\数据传输流程\\{sub}\\{code}'
         warnings.append(f'分组「{group}」与本地目录为按客户代码推断的结果，请确认或修改。')
 
     # ---- 参数列表（按首次出现排序：标题优先）----

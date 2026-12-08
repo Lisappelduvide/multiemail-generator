@@ -53,8 +53,8 @@ def build_document_xml():
     parts.append(para(run('业务操作说明：数据组每日完成输出文件生成后，按以下配置发送通知邮件。')))
 
     # 输入数据联系人 / 业务联系人（不应并入收件人）
-    parts.append(para(run('输入数据联系人：input.data@example.com')))
-    parts.append(para(run('业务联系人：business.liason@example.com')))
+    parts.append(para(run('输入数据联系人：input.data@ioh.co.id')))
+    parts.append(para(run('业务联系人：business.liason@jasuindo.com')))
 
     # 输出数据通知邮件配置表
     title_runs = (
@@ -83,7 +83,7 @@ def build_document_xml():
             + run(' have been upload to SFTP.')
         ),
         para(''),
-        para(run('SFTP: 192.0.2.10')),
+        para(run('SFTP: 203.201.173.124')),
         para(''),
         para(run('输出数据截图')),
         para(''),
@@ -92,18 +92,18 @@ def build_document_xml():
     ]
     mail_table = table([
         row([cell([para(run('输出数据通知邮件配置'))]), cell([para('')])]),
-        row([cell([para(run('发件人'))]), cell([para(run('sender@example.com'))])]),
+        row([cell([para(run('发件人'))]), cell([para(run('data.telco@jasuindo.com'))])]),
         row([cell([para(run('输出数据通知邮件通知人'))]),
-             cell([para(run('recipient1@example.com')),
-                   para(run('recipient2@example.com'))])]),
+             cell([para(run('rahmat.hasibuan1@ioh.co.id')),
+                   para(run('nurul.fadillah@ioh.co.id'))])]),
         row([cell([para(run('抄送'))]),
-             cell([para(run('recipient3@example.com; recipient4@example.com; '
-                            'recipient5@example.com; recipient6@example.com; '
-                            'recipient7@example.com'))])]),
+             cell([para(run('santi.widiyawati@ioh.co.id; purnama.sari@ioh.co.id; '
+                            'retno.wulandari@ioh.co.id; amirudin1@ioh.co.id; '
+                            'bayu.kurniadi@ioh.co.id'))])]),
         row([cell([para(run('密送'))]),
-             cell([para(run('bcc1@example.com, bcc2@example.com, '
-                            'bcc3@example.com, bcc4@example.com, '
-                            'bcc5@example.com'))])]),
+             cell([para(run('johan.w@jasuindo.com, ivy.x@if-groups.com, '
+                            'joe.zhao@if-groups.com, tct@if-groups.com, '
+                            'ryan.r@if-groups.com'))])]),
         row([cell([para(run('通知邮件标题'))]), cell([para(title_runs)])]),
         row([cell([para(run('通知邮件正文'))]), cell(body_paras)]),
     ])
@@ -122,7 +122,7 @@ def build_document_xml():
 
     # 注意事项（应被排除在正文之外）
     parts.append(para(run('注意事项：邮件标题与正文中红色字体为每次发送前需要确认的变量，'
-                          'SFTP 地址固定为 192.0.2.10。')))
+                          'SFTP 地址固定为 203.201.173.124。')))
 
     body_xml = ''.join(parts)
     return (

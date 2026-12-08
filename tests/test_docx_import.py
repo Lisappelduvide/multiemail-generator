@@ -53,23 +53,23 @@ class SampleRecognitionTests(unittest.TestCase):
         self.assertIn('推断', ''.join(self.result['warnings']))
 
     def test_3_sender(self):
-        self.assertEqual(self.result['sender'], 'sender@example.com')
+        self.assertEqual(self.result['sender'], 'data.telco@jasuindo.com')
 
     def test_4_to_recipients(self):
         self.assertEqual(self.result['emails']['to'],
-                         ['recipient1@example.com', 'recipient2@example.com'])
+                         ['rahmat.hasibuan1@ioh.co.id', 'nurul.fadillah@ioh.co.id'])
 
     def test_5_cc_recipients(self):
         self.assertEqual(self.result['emails']['cc'],
-                         ['recipient3@example.com', 'recipient4@example.com',
-                          'recipient5@example.com', 'recipient6@example.com',
-                          'recipient7@example.com'])
+                         ['santi.widiyawati@ioh.co.id', 'purnama.sari@ioh.co.id',
+                          'retno.wulandari@ioh.co.id', 'amirudin1@ioh.co.id',
+                          'bayu.kurniadi@ioh.co.id'])
 
     def test_6_bcc_recipients(self):
         self.assertEqual(self.result['emails']['bcc'],
-                         ['bcc1@example.com', 'bcc2@example.com',
-                          'bcc3@example.com', 'bcc4@example.com',
-                          'bcc5@example.com'])
+                         ['johan.w@jasuindo.com', 'ivy.x@if-groups.com',
+                          'joe.zhao@if-groups.com', 'tct@if-groups.com',
+                          'ryan.r@if-groups.com'])
 
     def test_7_subject_template(self):
         expected = ('Output File for IOH PO#{{po}} {{quantity}}pcs '
@@ -85,7 +85,7 @@ class SampleRecognitionTests(unittest.TestCase):
         self.assertIn('Kindly note that Output File for IOH PO#{{po}} '
                       '{{quantity}}pcs {{product}} {{batch}} have been upload to SFTP.',
                       body)
-        self.assertIn('SFTP: 192.0.2.10', body)   # 固定 IP 不应误识别为变量
+        self.assertIn('SFTP: 203.201.173.124', body)   # 固定 IP 不应误识别为变量
         self.assertIn('输出数据截图', body)             # 普通文字标记，非占位符
         self.assertNotIn('{{output_screenshot}}', body)
         self.assertNotIn('[图片]', body)
@@ -119,19 +119,19 @@ class SampleRecognitionTests(unittest.TestCase):
                   + self.result['emails']['bcc'])
         for addr in self.result['unclassifiedEmails']:
             self.assertNotIn(addr, merged)
-        self.assertIn('input.data@example.com', self.result['unclassifiedEmails'])
-        self.assertIn('business.liason@example.com', self.result['unclassifiedEmails'])
+        self.assertIn('input.data@ioh.co.id', self.result['unclassifiedEmails'])
+        self.assertIn('business.liason@jasuindo.com', self.result['unclassifiedEmails'])
 
 
 class RealSampleTests(unittest.TestCase):
     """任务书指定的真实 A018A2 DOCX（若文件存在则验证）。
 
-    路径：D:\\local\\data-transfer\\A组\\A018\\...
+    路径：D:\\数据中心\\SFTP管理及密钥\\数据传输流程\\A组\\A018\\...
     该文档结构与复刻样本不同：邮箱按行内角色标签分组、正文在
     【邮件正文内容】标记单元格中、标题单元格附带「默认格式」说明行。
     """
 
-    REAL_PATH = (r'D:\local\data-transfer\A组\A018'
+    REAL_PATH = (r'D:\数据中心\SFTP管理及密钥\数据传输流程\A组\A018'
                  r'\A018A2_3ID_印尼_数据传输流程_V1.0 20261127.docx')
 
     @classmethod
@@ -146,16 +146,16 @@ class RealSampleTests(unittest.TestCase):
         self.assertEqual(self.result['name'], 'A018A2_3ID_印尼_数据传输流程')
 
     def test_sender_and_email_roles(self):
-        self.assertEqual(self.result['sender'], 'sender@example.com')
+        self.assertEqual(self.result['sender'], 'data.telco@jasuindo.com')
         # 文档「收件人（客户）」字段的续行邮箱仍属于 To，不改判为 CC
         self.assertEqual(self.result['emails']['to'],
-                         ['recipient1@example.com', 'recipient2@example.com',
-                          'recipient3@example.com', 'recipient4@example.com',
-                          'recipient5@example.com', 'recipient6@example.com',
-                          'recipient7@example.com'])
+                         ['rahmat.hasibuan1@ioh.co.id', 'nurul.fadillah@ioh.co.id',
+                          'santi.widiyawati@ioh.co.id', 'purnama.sari@ioh.co.id',
+                          'retno.wulandari@ioh.co.id', 'amirudin1@ioh.co.id',
+                          'bayu.kurniadi@ioh.co.id'])
         self.assertEqual(self.result['emails']['cc'], [])
         self.assertEqual(len(self.result['emails']['bcc']), 5)
-        self.assertNotIn('sender@example.com', self.result['emails']['to'])
+        self.assertNotIn('data.telco@jasuindo.com', self.result['emails']['to'])
         self.assertEqual(self.result['unclassifiedEmails'], [])
 
     def test_subject(self):
@@ -168,7 +168,7 @@ class RealSampleTests(unittest.TestCase):
         body = self.result['body']
         self.assertIn('Dear IOH team,', body)
         self.assertIn('{{product}}', body)
-        self.assertIn('SFTP: 192.0.2.10', body)
+        self.assertIn('SFTP: 203.201.173.124', body)
         self.assertIn('（+输出数据截图）', body)     # 截图说明保留为文字
         self.assertNotIn('{{output_screenshot}}', body)
         self.assertNotIn('[图片]', body)
@@ -203,8 +203,8 @@ class PlaceholderUnitTests(unittest.TestCase):
         self.assertIn('po', reg)
 
     def test_ip_not_variable(self):
-        subject_out, body_out, reg = self.parse_text(body='SFTP: 192.0.2.10')
-        self.assertEqual(body_out, 'SFTP: 192.0.2.10')
+        subject_out, body_out, reg = self.parse_text(body='SFTP: 203.201.173.124')
+        self.assertEqual(body_out, 'SFTP: 203.201.173.124')
         self.assertEqual(reg, {})
 
     def test_email_not_variable(self):
@@ -356,7 +356,7 @@ class HttpEndpointTests(unittest.TestCase):
         self.assertTrue(body['ok'])
         result = body['result']
         self.assertEqual(result['name'], 'A018A2_3ID_印尼_数据传输流程')
-        self.assertEqual(result['emails']['bcc'][0], 'bcc1@example.com')
+        self.assertEqual(result['emails']['bcc'][0], 'johan.w@jasuindo.com')
         self.assertIn('{{po}}', result['subject'])
 
     def test_import_real_file(self):

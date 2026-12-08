@@ -199,7 +199,7 @@ export function enrichLegacyTemplate(template, defaults) {
     const group = /^(FT|FB)/.test(code) ? 'F组' : (/^R/.test(code) ? '其他' : 'A组');
     template.group = group;
     template.sourcePath = [
-      'D:\\local\\data-transfer',
+      'D:\\数据中心\\SFTP管理及密钥\\数据传输流程',
       group,
       code
     ].join('\\');
