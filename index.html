@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多模板邮件生成器</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>多模板邮件生成器</h1>
+      <p>基于模板与占位符生成邮件标题和正文 · 数据保存在本地 JSON 文件</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn primary" id="btnNew" type="button">新建模板</button>
+      <button class="btn" id="btnImportDocx" type="button">导入 DOCX 模板</button>
+      <input type="file" id="fileImportDocx" accept=".docx" hidden>
+      <button class="btn" id="btnEdit" type="button">编辑模板</button>
+      <button class="btn" id="btnDelete" type="button">删除模板</button>
+      <span class="save-status" id="saveStatus" role="status" aria-live="polite">正在读取…</span>
+      <button class="btn link hidden" id="btnRetrySave" type="button">重试保存</button>
+      <span class="divider"></span>
+      <button class="btn" id="btnExport" type="button">导出配置</button>
+      <button class="btn" id="btnImport" type="button">导入配置</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel">
+      <div class="panel-head">
+        <h2><span class="step">1</span>选择模板</h2>
+        <span class="hint" id="templateCount">0 个模板</span>
+      </div>
+      <div class="panel-body">
+        <div class="group-filter" id="groupFilter"></div>
+        <div class="template-list" id="templateList"></div>
+
+        <div class="section-row">
+          <h2 style="margin:0;font-size:14px"><span class="step">2</span>填写动态参数</h2>
+          <button class="btn link" id="btnResetValues" type="button">恢复默认值</button>
+        </div>
+        <div class="param-form" id="paramForm"></div>
+        <div class="warnings" id="warnings"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><span class="step">3</span>邮件预览</h2>
+        <div class="preview-mode-switch hidden" id="previewModeSwitch">
+          <button class="mode-btn active" type="button" data-mode="mail">当前邮件</button>
+          <button class="mode-btn" type="button" data-mode="bundle">整个模板组</button>
+        </div>
+      </div>
+      <div class="preview-body-wrap" id="mailPreview">
+        <div class="preview-block">
+          <div class="preview-label-row">
+            <label>邮件标题</label>
+            <button class="copy-btn" type="button" data-copy="subject">复制标题</button>
+          </div>
+          <div class="preview-subject" id="subjectPreview"></div>
+          <div class="email-info" id="mailEmailInfo"></div>
+          <div id="mailAttachmentInfo"></div>
+        </div>
+        <div class="preview-block grow">
+          <div class="preview-label-row">
+            <label>邮件正文</label>
+            <button class="copy-btn" type="button" data-copy="body">复制正文</button>
+          </div>
+          <textarea class="preview-textarea" id="bodyPreview" readonly spellcheck="false" aria-label="邮件正文预览"></textarea>
+        </div>
+      </div>
+      <div class="preview-body-wrap bundle-preview hidden" id="bundlePreview"></div>
+      <div class="preview-actions">
+        <button class="btn primary" id="btnCopyAll" type="button">复制完整邮件（标题 + 正文）</button>
+        <button class="btn primary hidden" id="btnCopyBundle" type="button">复制整组邮件</button>
+        <span class="copy-status" id="copyStatus"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 模板编辑器 -->
+<div class="modal hidden" id="editorModal">
+  <div class="modal-dialog large">
+    <div class="modal-head">
+      <h2 id="editorTitle">模板编辑</h2>
+      <button class="icon-btn" type="button" data-close="editorModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label for="tplName">模板名称 <span class="req">*</span></label>
+        <input class="form-input" id="tplName" type="text" placeholder="例如：Output File Notification">
+      </div>
+      <div class="form-field-row">
+        <div class="form-field">
+          <label for="tplGroup">分组</label>
+          <input class="form-input" id="tplGroup" type="text" list="groupSuggestions" placeholder="例如：A组">
+          <datalist id="groupSuggestions"></datalist>
+        </div>
+        <div class="form-field">
+          <label for="tplSourcePath">本地目录路径</label>
+          <input class="form-input" id="tplSourcePath" type="text" placeholder="例如：D:\local\data-transfer\A组\A018">
+          <span class="note">填写后，模板列表中会出现“打开目录”入口。</span>
+        </div>
+      </div>
+      <div class="form-field-row">
+        <div class="form-field">
+          <label for="tplBundleId">邮件组标识</label>
+          <input class="form-input" id="tplBundleId" type="text" list="bundleSuggestions" placeholder="留空表示独立邮件">
+          <datalist id="bundleSuggestions"></datalist>
+          <span class="note">同一标识的模板视为一组，共享公共参数。</span>
+        </div>
+        <div class="form-field">
+          <label for="tplBundleName">邮件组名称</label>
+          <input class="form-input" id="tplBundleName" type="text" placeholder="例如：A125 JAZZ 输出邮件组">
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="tplSubject">邮件标题模板 <span class="req">*</span></label>
+        <input class="form-input" id="tplSubject" type="text" placeholder="Output File for {{customer}} {{product}} ({{batch}}) - {{quantity}}pcs">
+        <span class="note">使用 {{variable}} 表示占位符，生成时会被参数值替换。</span>
+      </div>
+      
+      <div class="section-row">
+        <h3>邮箱配置</h3>
+        <span class="note">仅当前邮件生效；支持粘贴多个地址（逗号、分号或换行分隔）。</span>
+      </div>
+      <div class="email-editor" id="emailEditor">
+        <div class="email-field" data-field="to">
+          <label>To · 收件人</label>
+          <div class="email-tags"></div>
+          <input class="email-input" type="text" placeholder="输入邮箱后回车，或直接粘贴多个地址">
+          <div class="email-error"></div>
+        </div>
+        <div class="email-field" data-field="cc">
+          <label>CC · 抄送人</label>
+          <div class="email-tags"></div>
+          <input class="email-input" type="text" placeholder="输入邮箱后回车，或直接粘贴多个地址">
+          <div class="email-error"></div>
+        </div>
+        <div class="email-field" data-field="bcc">
+          <label>BCC · 密送人</label>
+          <div class="email-tags"></div>
+          <input class="email-input" type="text" placeholder="输入邮箱后回车，或直接粘贴多个地址">
+          <div class="email-error"></div>
+        </div>
+      </div>
+
+      <div class="section-row">
+        <h3>附件要求</h3>
+        <span class="note">仅当前邮件生效；只做提醒与准备，不会自动上传或发送附件。</span>
+      </div>
+      <div class="attachment-editor" id="attachmentEditor">
+        <div class="attach-mode" role="radiogroup" aria-label="是否需要上传附件">
+          <label class="radio-chip">
+            <input type="radio" name="tplAttachmentEnabled" value="no" checked>
+            <span>不需要附件</span>
+          </label>
+          <label class="radio-chip">
+            <input type="radio" name="tplAttachmentEnabled" value="yes">
+            <span>需要上传附件</span>
+          </label>
+        </div>
+        <div class="attachment-fields hidden" id="attachmentFields">
+          <div class="form-field">
+            <label for="tplAttachmentDesc">附件说明</label>
+            <textarea class="form-input" id="tplAttachmentDesc" rows="2" placeholder="例如：Output file 截图、PO 文件、配置表"></textarea>
+            <span class="note">会显示在邮件预览的附件提醒中。</span>
+          </div>
+          <div class="form-field">
+            <label for="tplAttachmentPath">默认附件路径（可选）</label>
+            <input class="form-input" id="tplAttachmentPath" type="text" placeholder="例如：D:\local\data-transfer\A组\A035\output.xlsx">
+            <span class="note">仅作为路径提醒；默认路径不会被当作已上传或已附加的附件。</span>
+          </div>
+          <div class="form-field-row">
+            <div class="form-field">
+              <label>是否必须提供附件</label>
+              <div class="attach-radio-row">
+                <label class="radio-inline"><input type="radio" name="tplAttachmentMandatory" value="yes"> 必填</label>
+                <label class="radio-inline"><input type="radio" name="tplAttachmentMandatory" value="no" checked> 选填</label>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="checkbox-inline"><input type="checkbox" id="tplAttachmentMultiple"> 允许多个附件</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="tplBody">邮件正文模板 <span class="req">*</span></label>
+        <textarea class="form-input" id="tplBody" rows="9" placeholder="Dear {{customer}} Team,&#10;&#10;..."></textarea>
+        <span class="note">换行、空行和空格会原样保留。</span>
+      </div>
+
+      
+
+      <div class="section-row">
+        <h3>参数定义</h3>
+        <div>
+          <button class="btn subtle" id="btnInfer" type="button" title="根据标题/正文中的示例值，自动生成 {{占位符}} 并补上参数定义">从示例推断占位符</button>
+          <button class="btn subtle" id="btnDetect" type="button">识别占位符</button>
+          <button class="btn subtle" id="btnAddParam" type="button">+ 添加参数</button>
+        </div>
+      </div>
+      <div class="param-editor-wrap">
+        <div class="pe-table">
+          <div class="pe-header">
+            <div class="pe-head">参数名称</div><div class="pe-head">标识符 variable</div>
+            <div class="pe-head">参数类型</div><div class="pe-head">输入类型</div>
+            <div class="pe-head">必填</div><div class="pe-head">默认值</div>
+            <div class="pe-head">下拉选项</div><div class="pe-head">操作</div>
+          </div>
+          <div id="paramEditor"></div>
+        </div>
+      </div>
+    </div>
+    <div class="editor-validation" id="editorValidation"></div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="editorModal">取消</button>
+      <button class="btn primary" id="btnSaveTemplate" type="button">保存模板</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="confirmModal">
+  <div class="modal-dialog small">
+    <div class="modal-head">
+      <h2 id="confirmTitle">请确认</h2>
+      <button class="icon-btn" type="button" id="confirmClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-msg" id="confirmMsg"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" id="confirmCancel">取消</button>
+      <button class="btn primary" type="button" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="importModal">
+  <div class="modal-dialog small">
+    <div class="modal-head">
+      <h2>导入模板配置</h2>
+      <button class="icon-btn" type="button" id="importClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-msg" id="importMsg"></div>
+      <div class="import-options">
+        <button class="import-option" id="importAppend" type="button">
+          <strong>追加导入（推荐）</strong>
+          <span>保留现有模板，新模板使用新名称写入；同名模板自动改名，不会覆盖。</span>
+        </button>
+        <button class="import-option warn" id="importReplace" type="button">
+          <strong>替换全部</strong>
+          <span>删除当前所有模板后导入。需再次确认，操作不可撤销。</span>
+        </button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" id="importCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="docxImportModal">
+  <div class="modal-dialog large docx-dialog">
+    <div class="modal-head">
+      <h2>导入 DOCX 模板 - 预览确认</h2>
+      <button class="icon-btn" type="button" data-close="docxImportModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="docx-warnings warnings" id="docxWarnings"></div>
+
+      <div class="section-row"><h3>模板基本信息</h3><span class="note">所有识别结果均可修改；保存前不会写入正式数据。</span></div>
+      <div class="form-field">
+        <label for="docxTplName">模板名称 <span class="req">*</span></label>
+        <input class="form-input" id="docxTplName" type="text">
+      </div>
+      <div class="form-field-row">
+        <div class="form-field">
+          <label for="docxTplGroup">分组</label>
+          <input class="form-input" id="docxTplGroup" type="text" list="docxGroupSuggestions" placeholder="选择现有分组或输入新分组名">
+          <datalist id="docxGroupSuggestions"></datalist>
+          <span class="note" id="docxGroupNote">创建不存在的分组前会再次确认。</span>
+        </div>
+        <div class="form-field">
+          <label for="docxTplSourcePath">本地目录路径</label>
+          <input class="form-input" id="docxTplSourcePath" type="text">
+        </div>
+      </div>
+
+      <div class="section-row"><h3>邮箱配置</h3><span class="note">多个地址用逗号、分号或换行分隔。</span></div>
+      <div class="docx-email-grid">
+        <div class="form-field">
+          <label for="docxEmailTo">To · 收件人</label>
+          <textarea class="form-input docx-emails" id="docxEmailTo" rows="2"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="docxEmailCc">CC · 抄送人</label>
+          <textarea class="form-input docx-emails" id="docxEmailCc" rows="2"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="docxEmailBcc">BCC · 密送人</label>
+          <textarea class="form-input docx-emails" id="docxEmailBcc" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="docx-extra" id="docxEmailExtra"></div>
+
+      <div class="section-row"><h3>邮件内容</h3><span class="note">占位符使用 {{variable}} 格式；正文换行与空行会原样保留。</span></div>
+      <div class="form-field">
+        <label for="docxTplSubject">邮件标题模板 <span class="req">*</span></label>
+        <input class="form-input" id="docxTplSubject" type="text">
+      </div>
+      <div class="form-field">
+        <label for="docxTplBody">邮件正文模板 <span class="req">*</span></label>
+        <textarea class="form-input" id="docxTplBody" rows="10"></textarea>
+      </div>
+
+      <div class="section-row"><h3>参数列表</h3><span class="note">参数名称与标识符可编辑；修改标识符后需同步修改标题/正文中的占位符。</span></div>
+      <div class="docx-param-table" id="docxParamTable">
+        <div class="dxp-header">
+          <div class="dxp-head">参数名称</div><div class="dxp-head">标识符</div>
+          <div class="dxp-head">出现位置</div><div class="dxp-head">识别状态</div><div class="dxp-head">说明</div>
+        </div>
+        <div id="docxParamRows"></div>
+      </div>
+    </div>
+    <div class="editor-validation" id="docxValidation"></div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="docxImportModal">取消</button>
+      <button class="btn primary" id="btnDocxConfirm" type="button">确认导入</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+
+# 运行时数据：包含本机模板、真实邮箱、填写值与密码，不纳入版本控制
+data/*
+!data/.gitkeep
+
+# 编辑器/工作区元数据
+.workbuddy/
+.workbuddy-ai/
+*.bak-*
+
+# 测试生成的样本 DOCX
+tests/*.docx

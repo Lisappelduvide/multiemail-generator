@@ -1,0 +1,460 @@
+/* 可复用 UI 组件与业务区块样式 */
+
+/* ---------- 按钮 ---------- */
+.btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 7px;
+  padding: 7px 13px;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: background .15s, border-color .15s, color .15s;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: #f8fafc; border-color: #b9c3d1; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger:hover:not(:disabled) { background: var(--danger-hover); border-color: var(--danger-hover); }
+.btn.subtle { background: #f8fafc; }
+.btn.link { border: none; background: none; color: var(--accent); padding: 3px 4px; }
+.btn.link:hover { text-decoration: underline; }
+
+/* ---------- 分组筛选 ---------- */
+.group-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+.group-chip {
+  border: 1px solid var(--border-strong); background: #fff; color: var(--text-sub);
+  border-radius: 18px; padding: 4px 11px; font-size: 12px; line-height: 1.4;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.group-chip:hover { background: #f8fafc; border-color: #b9c3d1; }
+.group-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.group-chip .chip-count { opacity: .75; font-size: 11px; margin-left: 3px; }
+
+/* ---------- 模板列表 ---------- */
+.template-list { display: flex; flex-direction: column; gap: 7px; max-height: 250px; overflow-y: auto; padding-right: 3px; }
+.tpl-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: #fff; padding: 9px 10px 9px 13px;
+  transition: border-color .15s, background .15s;
+}
+.tpl-item:hover { background: #f8fafc; border-color: #bfcbe0; }
+.tpl-item.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.tpl-main { flex: 1 1 auto; min-width: 0; cursor: pointer; }
+.tpl-name { font-size: 13px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpl-item.active .tpl-name { color: var(--accent-hover); }
+.tpl-meta { margin-top: 3px; font-size: 11px; color: var(--text-sub); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tpl-badge { background: #eef2f7; color: #475569; border-radius: 4px; padding: 0 6px; font-size: 10px; font-weight: 600; }
+.tpl-item.active .tpl-badge { background: #dbeafe; color: var(--accent-hover); }
+.bundle-badge { background: #f3e8ff; color: #7e22ce; }
+.tpl-links { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; }
+.tpl-open, .tpl-copy-path {
+  border: 1px solid var(--border-strong); background: #fff; border-radius: 5px;
+  padding: 3px 7px; font-size: 11px; color: var(--accent); text-decoration: none; white-space: nowrap;
+}
+.tpl-open:hover { background: var(--accent-soft); border-color: var(--accent); }
+.tpl-copy-path { color: var(--text-sub); }
+.tpl-copy-path:hover { background: #f1f5f9; color: var(--text); }
+
+/* ---------- 表单 ---------- */
+.form-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.form-field-row { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; }
+.form-field label, .param-label { font-size: 13px; font-weight: 600; }
+.form-field .note { font-size: 11px; color: var(--text-mute); }
+.form-input, .param-input {
+  width: 100%; border: 1px solid var(--border-strong); border-radius: 7px;
+  padding: 8px 10px; background: #fff; transition: border-color .15s, box-shadow .15s;
+}
+.form-input:focus, .param-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .1); outline: none; }
+.modal-body textarea.form-input { resize: vertical; min-height: 150px; line-height: 1.6; }
+.req { color: var(--danger); font-weight: 700; }
+.param-key { margin-left: 7px; font-size: 11px; font-family: Consolas, "Courier New", monospace; color: var(--text-mute); font-weight: 400; }
+
+.param-form { display: flex; flex-direction: column; gap: 13px; }
+.param-row { display: flex; flex-direction: column; gap: 5px; }
+textarea.param-input { resize: vertical; min-height: 68px; line-height: 1.55; }
+.empty { padding: 22px 12px; text-align: center; color: var(--text-mute); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: 8px; }
+.warnings { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.warn-line {
+  background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
+  border-radius: 7px; padding: 7px 10px; font-size: 12px; line-height: 1.5;
+}
+
+/* ---------- 预览 ---------- */
+/* 邮箱信息卡片 */
+.email-info {
+  --ei-label-w: 36px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.email-info-row {
+  display: grid;
+  grid-template-columns: var(--ei-label-w) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+  padding: 4px 0;
+}
+.email-info-row + .email-info-row { border-top: 1px dashed #e4eaf2; }
+.email-info-label {
+  min-width: var(--ei-label-w);
+  padding: 1px 3px;
+  border: 1px solid #dbeafe;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+.email-info-value {
+  min-width: 0;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.email-info-value.is-empty { color: var(--text-mute); font-style: italic; }
+.email-copy-btn {
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--accent);
+  border-radius: 5px;
+  padding: 1px 8px;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.email-copy-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.email-copy-btn:disabled { color: var(--text-mute); border-color: var(--border); background: #f8fafc; }
+.email-info-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #e4eaf2;
+}
+.email-info-foot:empty { display: none; }
+.email-copy-btn.all { font-weight: 600; padding: 2px 10px; }
+/* 整组预览下使用扁平紧凑变体，避免卡片套卡片 */
+.email-info.compact {
+  margin: 0 0 9px;
+  padding: 0 0 7px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  --ei-label-w: 34px;
+}
+.email-info.compact .email-info-row { padding: 2px 0; column-gap: 6px; }
+.email-info.compact .email-info-row + .email-info-row { border-top-style: solid; border-top-color: #f1f5f9; }
+.email-info.compact .email-info-value { font-size: 11px; color: var(--text-sub); }
+.email-info.compact .email-info-foot { margin-top: 4px; padding-top: 4px; }
+.preview-mode-switch { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 7px; }
+.preview-mode-switch.hidden { display: none; }
+.mode-btn { border: none; background: transparent; border-radius: 5px; padding: 4px 11px; font-size: 12px; color: var(--text-sub); }
+.mode-btn.active { background: #fff; color: var(--accent); font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+.param-section-hint {
+  background: var(--accent-soft); border: 1px solid #bfdbfe; color: #1e40af;
+  border-radius: 7px; padding: 8px 11px; font-size: 12px; line-height: 1.5;
+}
+.param-section-hint.sub { background: #f8fafc; border-color: var(--border); color: var(--text-sub); }
+.bundle-preview { gap: 12px; overflow-y: auto; }
+.bundle-preview.hidden { display: none; }
+.mail-card { border: 1px solid var(--border); border-radius: 9px; padding: 11px 13px; background: #fff; }
+.mail-card.active-card { border-color: var(--accent); background: #fbfdff; }
+.mail-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.mail-card-title { font-size: 12px; font-weight: 650; color: var(--text-sub); }
+.mail-card-actions { display: flex; gap: 5px; }
+.mail-card-subject { font-size: 13px; font-weight: 600; line-height: 1.5; word-break: break-word; margin-bottom: 7px; }
+.mail-card-body { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.6; color: #374151; }
+.preview-body-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 16px 18px; gap: 14px; }
+.preview-block { display: flex; flex-direction: column; min-height: 0; }
+.preview-block.grow { flex: 1 1 auto; }
+.preview-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+.preview-label-row label { font-size: 12px; font-weight: 650; color: var(--text-sub); }
+.copy-btn {
+  border: 1px solid var(--border-strong); background: #fff; border-radius: 6px;
+  padding: 4px 11px; font-size: 12px; color: var(--accent);
+}
+.copy-btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+.preview-subject {
+  border: 1px solid var(--border); border-radius: 8px; background: #fbfcfe;
+  padding: 11px 13px; font-size: 14px; font-weight: 600; line-height: 1.5;
+  word-break: break-word; min-height: 46px;
+}
+.preview-textarea {
+  flex: 1 1 auto; min-height: 180px; width: 100%; resize: none;
+  border: 1px solid var(--border); border-radius: 8px; background: #fbfcfe;
+  padding: 13px 15px; font-size: 14px; line-height: 1.75;
+  white-space: pre-wrap; word-break: break-word; overflow-y: auto;
+}
+.preview-textarea:read-only { background: #fbfcfe; }
+.preview-actions { flex: 0 0 auto; padding: 0 18px 16px; display: flex; align-items: center; gap: 12px; }
+.copy-status { font-size: 12px; color: var(--text-sub); }
+.copy-status.ok { color: var(--ok); }
+.copy-status.err { color: var(--danger); }
+
+/* ---------- 弹窗 ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(15, 23, 42, .42);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.modal.hidden { display: none; }
+.modal-dialog {
+  background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(15, 23, 42, .22);
+  width: min(560px, 96vw); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-dialog.large { width: min(1180px, 96vw); }
+.modal-dialog.small { width: min(440px, 96vw); }
+.modal-head { flex: 0 0 auto; padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-head h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.icon-btn { border: none; background: none; font-size: 22px; line-height: 1; color: var(--text-sub); padding: 0 4px; border-radius: 5px; }
+.icon-btn:hover { background: #f1f5f9; color: var(--text); }
+.modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 20px; }
+.modal-foot { flex: 0 0 auto; padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 9px; background: #fbfcfe; }
+.section-row > div { display: flex; gap: 8px; }
+
+/* 邮箱配置编辑区 */
+.email-editor { display: flex; flex-direction: column; gap: 12px; padding: 13px 14px; border: 1px solid var(--border); border-radius: 8px; background: #fbfcfe; }
+.email-field > label { display: block; font-size: 12px; font-weight: 650; color: var(--text-sub); margin-bottom: 6px; }
+.email-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 8px; }
+.email-tag { display: inline-flex; align-items: center; gap: 5px; background: #e0ecff; color: #1e40af; border: 1px solid #bfdbfe; border-radius: 14px; padding: 3px 6px 3px 10px; font-size: 12px; word-break: break-all; }
+.email-tag.invalid { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+.email-tag-remove { border: none; background: transparent; color: inherit; font-size: 14px; line-height: 1; padding: 0 2px; border-radius: 50%; }
+.email-tag-remove:hover { background: rgba(0,0,0,.08); }
+.email-input { width: 100%; border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 9px; font-size: 12px; margin-top: 6px; }
+.email-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+.email-error { color: var(--danger); font-size: 11px; margin-top: 3px; min-height: 0; }
+
+/* 参数编辑器表格 */
+.param-editor-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+.pe-table { min-width: 1050px; }
+.pe-header, .pe-row {
+  display: grid;
+  grid-template-columns: 1.15fr .95fr .9fr .95fr .55fr 1.3fr 1.15fr 54px;
+  gap: 8px; align-items: center; padding: 8px 10px;
+}
+.pe-header { background: #f8fafc; border-bottom: 1px solid var(--border); }
+.pe-head { font-size: 11px; font-weight: 650; color: var(--text-sub); }
+.pe-row { border-bottom: 1px solid #eef1f5; }
+#paramEditor .pe-row:last-child { border-bottom: none; }
+.pe-row input[type="text"], .pe-row select {
+  width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; font-size: 12px;
+}
+.pe-row input[type="text"]:focus, .pe-row select:focus { border-color: var(--accent); outline: none; }
+.pe-row input.pe-var { font-family: Consolas, "Courier New", monospace; }
+.pe-check { display: flex; justify-content: center; }
+.pe-del { border: 1px solid #f1c9c9; background: #fff; color: var(--danger); border-radius: 5px; padding: 5px 0; font-size: 12px; }
+.pe-del:hover { background: #fef2f2; }
+
+/* 校验错误固定在按钮上方 */
+.editor-validation {
+  display: none; flex: 0 0 auto; flex-direction: column; gap: 5px;
+  max-height: 132px; overflow-y: auto; padding: 11px 20px;
+  border-top: 1px solid #fecaca; background: #fff7f7;
+}
+.editor-validation.has-errors { display: flex; }
+.editor-validation .err {
+  background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; padding: 7px 10px; font-size: 12px;
+}
+
+.confirm-msg { font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+.import-options { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.import-option {
+  text-align: left; border: 1px solid var(--border-strong); border-radius: 8px;
+  background: #fff; padding: 11px 13px;
+}
+.import-option:hover { background: #f8fafc; border-color: var(--accent); }
+.import-option strong { display: block; font-size: 13px; }
+.import-option span { display: block; font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+.import-option.warn strong { color: var(--danger); }
+
+/* 附件要求（编辑器） */
+.attachment-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fbfcfe;
+}
+.attach-mode { display: flex; flex-wrap: wrap; gap: 8px; }
+.radio-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: #fff;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.radio-chip input { margin: 0; accent-color: var(--accent); }
+.radio-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+.attachment-fields { display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
+.attach-radio-row { display: flex; align-items: center; gap: 16px; padding: 7px 0; }
+.radio-inline, .checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.radio-inline input, .checkbox-inline input { margin: 0; accent-color: var(--accent); }
+
+/* 附件提醒（预览） */
+.attachment-info {
+  margin-top: 10px;
+  padding: 9px 11px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+}
+.attachment-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.attachment-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.attachment-badge.mandatory { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
+.attachment-head-hint { font-size: 11px; color: #92400e; }
+.attachment-desc {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #78350f;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.attachment-desc.is-empty { color: var(--text-mute); font-style: italic; }
+.attachment-path {
+  margin-top: 7px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: baseline;
+}
+.attachment-path-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 4px;
+  padding: 0 5px;
+}
+.attachment-path-name { font-size: 12px; font-weight: 600; color: #78350f; overflow-wrap: anywhere; }
+.attachment-path-full {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: #a16207;
+  font-family: Consolas, "Courier New", monospace;
+  overflow-wrap: anywhere;
+}
+.attachment-files { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px; }
+.attachment-files-title { flex-basis: 100%; font-size: 11px; color: #92400e; }
+.attachment-file {
+  font-size: 11px;
+  color: #78350f;
+  background: #fff;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  padding: 1px 8px;
+}
+.attachment-status { margin-top: 7px; font-size: 11px; line-height: 1.5; border-radius: 6px; padding: 5px 8px; }
+.attachment-status.missing { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-weight: 600; }
+.attachment-status.ready { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+.attachment-status.optional { background: #fffbeb; border: 1px dashed #fcd34d; color: #92400e; }
+.attachment-actions { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+.attachment-pick, .attachment-clear {
+  border: 1px solid #fcd34d;
+  background: #fff;
+  color: #92400e;
+  border-radius: 5px;
+  padding: 2px 9px;
+  font-size: 11px;
+}
+.attachment-pick:hover, .attachment-clear:hover:not(:disabled) { background: #fef3c7; border-color: #f59e0b; }
+.attachment-clear:disabled { opacity: .45; }
+.attachment-note { margin-top: 5px; font-size: 10px; color: #a16207; }
+.attachment-info.compact { margin: 0 0 8px; padding: 6px 8px; background: #fffdf5; }
+.attachment-info.compact .attachment-desc { margin-top: 4px; font-size: 11px; }
+.attachment-info.compact .attachment-status { padding: 4px 6px; font-size: 10px; }
+
+/* 保存状态 */
+.save-status {
+  font-size: 12px;
+  color: var(--text-sub);
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  white-space: nowrap;
+}
+.save-status.saving { color: #1d4ed8; background: #dbeafe; }
+.save-status.ok { color: #15803d; background: #dcfce7; }
+.save-status.err { color: #b91c1c; background: #fee2e2; }
+
+/* ---------- 提示 ---------- */
+.toast {
+  position: fixed; right: 24px; bottom: 24px; z-index: 100;
+  background: #111827; color: #fff; border-radius: 8px; padding: 11px 16px;
+  font-size: 13px; box-shadow: 0 10px 30px rgba(15, 23, 42, .25);
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.success { background: #15803d; }
+.toast.error { background: #b91c1c; }
+.toast.warn { background: #b45309; }
+
+/* ---------- DOCX 模板导入 ---------- */
+.docx-dialog { max-width: 860px; }
+.docx-dialog .modal-body { max-height: 62vh; overflow-y: auto; }
+.docx-email-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.docx-email-grid .form-field { margin-bottom: 8px; }
+.docx-email-grid textarea.form-input { min-height: 58px; resize: vertical; line-height: 1.5; }
+.docx-extra { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; }
+.docx-extra:empty { display: none; }
+
+.docx-param-table { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.dxp-header, .dxp-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.7fr 0.9fr 1.6fr;
+  gap: 8px; align-items: center;
+  padding: 6px 9px;
+}
+.dxp-header { background: #f1f5f9; font-size: 11px; font-weight: 600; color: var(--text-sub); }
+.dxp-row { border-top: 1px solid var(--border); font-size: 12px; }
+.dxp-input {
+  width: 100%; border: 1px solid var(--border-strong); border-radius: 5px;
+  padding: 4px 7px; font-size: 12px; background: #fff;
+}
+.dxp-input:focus { border-color: var(--accent); outline: none; }
+.dxp-var { font-family: Consolas, "Courier New", monospace; }
+.dxp-loc { color: var(--text-sub); font-size: 11px; }
+.dxp-desc { color: var(--text-mute); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dxp-status {
+  justify-self: start; border-radius: 10px; padding: 1px 8px;
+  font-size: 10px; font-weight: 600; white-space: nowrap;
+}
+.dxp-ok   { background: #dcfce7; color: #15803d; }
+.dxp-warn { background: #fef3c7; color: #b45309; }
+.dxp-err  { background: #fee2e2; color: #b91c1c; }
+.dxp-dyn  { background: #f3e8ff; color: #7e22ce; }
